@@ -6,7 +6,7 @@ import { type CallOptions, type ModelAdapter, calculateCost } from './base';
 
 export class GLMAdapter implements ModelAdapter {
   readonly id = 'glm';
-  readonly name = 'GLM-4';
+  readonly name = 'GLM-5';
   readonly provider = '智谱AI';
 
   private getClient(): OpenAI {
@@ -27,7 +27,7 @@ export class GLMAdapter implements ModelAdapter {
 
     try {
       const stream = await client.chat.completions.create({
-        model: 'glm-4-flash', // Use flash model for faster response
+        model: 'glm-5', // GLM-5 latest
         messages: [{ role: 'user', content: prompt }],
         stream: true,
         max_tokens: options?.maxTokens ?? 4096,

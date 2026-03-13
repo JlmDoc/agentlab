@@ -37,26 +37,26 @@ export const MODELS: Model[] = [
   },
   {
     id: 'deepseek',
-    name: 'DeepSeek V3',
+    name: 'DeepSeek V4',
     provider: 'DeepSeek',
     capabilities: {
-      thinking: false,
+      thinking: true,  // V4 支持思考模式
       toolCall: true,
       vision: false,
     },
     pricing: {
-      input: 0.27,  // $/MTok
-      output: 1.1,  // $/MTok
+      input: 0.27,  // $/MTok (约 2元/MTok)
+      output: 1.1,  // $/MTok (约 3元/MTok)
     },
     contextWindow: 128000,
     maxOutput: 8192,
   },
   {
     id: 'glm',
-    name: 'GLM-4',
+    name: 'GLM-5',
     provider: '智谱AI',
     capabilities: {
-      thinking: false,
+      thinking: true,  // GLM-5 支持思考模式
       toolCall: true,
       vision: true,
     },

@@ -1,6 +1,6 @@
 # AgentLab - AI Agent 可视化实验室
 
-多模型并行对比平台，支持 OpenAI GPT-5.4、Anthropic Claude Opus 4.6、DeepSeek V3、智谱 GLM-4 四大模型实时流式对比。
+多模型并行对比平台，支持 OpenAI GPT-5.4、Anthropic Claude Opus 4.6、DeepSeek V4、智谱 GLM-5 四大模型实时流式对比。
 
 ## 功能特性
 

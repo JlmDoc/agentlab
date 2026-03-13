@@ -6,7 +6,7 @@ import { type CallOptions, type ModelAdapter, calculateCost } from './base';
 
 export class DeepSeekAdapter implements ModelAdapter {
   readonly id = 'deepseek';
-  readonly name = 'DeepSeek V3';
+  readonly name = 'DeepSeek V4';
   readonly provider = 'DeepSeek';
 
   private getClient(): OpenAI {
@@ -27,7 +27,7 @@ export class DeepSeekAdapter implements ModelAdapter {
 
     try {
       const stream = await client.chat.completions.create({
-        model: 'deepseek-chat',
+        model: 'deepseek-chat', // DeepSeek V4
         messages: [{ role: 'user', content: prompt }],
         stream: true,
         max_tokens: options?.maxTokens ?? 4096,
