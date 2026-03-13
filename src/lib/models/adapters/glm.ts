@@ -1,0 +1,102 @@
+// GLM (智谱AI) Adapter
+
+import OpenAI from 'openai';
+import type { StreamChunk } from '@/types';
+import { type CallOptions, type ModelAdapter, calculateCost } from './base';
+
+export class GLMAdapter implements ModelAdapter {
+  readonly id = 'glm';
+  readonly name = 'GLM-4';
+  readonly provider = '智谱AI';
+
+  private getClient(): OpenAI {
+    const apiKey = process.env.GLM_API_KEY;
+    if (!apiKey) {
+      throw new Error('GLM_API_KEY environment variable is not set');
+    }
+    return new OpenAI({
+      apiKey,
+      baseURL: 'https://open.bigmodel.cn/api/paas/v4',
+      timeout: 60000,
+    });
+  }
+
+  async *stream(prompt: string, options?: CallOptions): AsyncGenerator<StreamChunk> {
+    const client = this.getClient();
+    const startTime = Date.now();
+
+    try {
+      const stream = await client.chat.completions.create({
+        model: 'glm-4-flash', // Use flash model for faster response
+        messages: [{ role: 'user', content: prompt }],
+        stream: true,
+        max_tokens: options?.maxTokens ?? 4096,
+        temperature: options?.temperature ?? 0.7,
+      });
+
+      let inputTokens = 0;
+      let outputTokens = 0;
+
+      for await (const chunk of stream) {
+        const delta = chunk.choices[0]?.delta;
+
+        // Handle content
+        if (delta?.content) {
+          yield {
+            type: 'content',
+            content: delta.content,
+          };
+        }
+
+        // Handle tool calls
+        if (delta?.tool_calls) {
+          for (const toolCall of delta.tool_calls) {
+            yield {
+              type: 'tool_call',
+              toolCall: {
+                id: toolCall.id || '',
+                name: toolCall.function?.name || '',
+                args: toolCall.function?.arguments 
+                  ? JSON.parse(toolCall.function.arguments) 
+                  : {},
+              },
+            };
+          }
+        }
+
+        // Track usage if available
+        if (chunk.usage) {
+          inputTokens = chunk.usage.prompt_tokens ?? 0;
+          outputTokens = chunk.usage.completion_tokens ?? 0;
+        }
+      }
+
+      // Estimate tokens if not provided
+      if (inputTokens === 0) {
+        inputTokens = Math.ceil(prompt.length / 4);
+      }
+
+      const latency = Date.now() - startTime;
+      const cost = calculateCost(this.id, inputTokens, outputTokens);
+
+      yield {
+        type: 'done',
+        stats: {
+          inputTokens,
+          outputTokens,
+          cost,
+          latency,
+        },
+      };
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      yield {
+        type: 'error',
+        error: `GLM API error: ${errorMessage}`,
+      };
+    }
+  }
+}
+
+// Export singleton instance
+export const glmAdapter = new GLMAdapter();
